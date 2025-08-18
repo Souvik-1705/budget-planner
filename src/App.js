@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import './App.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { addExpenses, removeExpenses, setExpenses } from './store/ExpenseSlice';
+import { toggleTheme } from './store/ThemeSlice';
 
 
 function App() {
@@ -10,6 +11,7 @@ function App() {
   const[amount,setAmount]=useState("");
   const[category,setCategory]=useState("Food");
   const expenses=useSelector(state=>state.expense.expenses);
+  const isDark=useSelector(state=>state.theme.darkMode);
   const totalAmount=expenses.reduce((acc,item)=>acc+Number(item.amount),0);
   const dispatch=useDispatch();
 
@@ -53,8 +55,11 @@ function App() {
     dispatch(removeExpenses(id));
   }
 
+   const handlePremium=()=>{
+    dispatch(toggleTheme());
+   } 
   return (
-    <div className="App">
+    <div className={`App ${isDark ? "dark" : ""}`}>
       <h1>💰 Expense Tracker</h1>
       <form>
         <input type='text'placeholder='Title'value={title}onChange={(e)=>setTitle(e.target.value)}/>
@@ -77,6 +82,11 @@ function App() {
         ))}
       </ul>
       <h2>Total: ₹{totalAmount}</h2>
+      {totalAmount>10000 &&(
+        <>
+        <button className='premium-btn' onClick={handlePremium}>{isDark ?"Deactivate Premium" : "Activate Premium"}</button>
+        </>
+      )}
     </div>
   );
 }
